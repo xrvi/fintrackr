@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FinTrackr.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="600"
+             x:Class="FinTrackr.Views.BudgetView"
+             x:DataType="vm:BudgetViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <!-- Stapeln och statustexten byter färg: grön (ok), orange (nära gränsen), röd (överskriden). -->
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="SeaGreen" />
+        </Style>
+        <Style Selector="ProgressBar.near">
+            <Setter Property="Foreground" Value="DarkOrange" />
+        </Style>
+        <Style Selector="ProgressBar.over">
+            <Setter Property="Foreground" Value="IndianRed" />
+        </Style>
+        <Style Selector="TextBlock.near">
+            <Setter Property="Foreground" Value="DarkOrange" />
+        </Style>
+        <Style Selector="TextBlock.over">
+            <Setter Property="Foreground" Value="IndianRed" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!-- Samma mall används för totalgränsen och för varje kategori. -->
+        <DataTemplate x:Key="BudgetRow" x:DataType="vm:BudgetRowViewModel">
+            <Grid ColumnDefinitions="120,170,*" ColumnSpacing="12" Margin="0,6">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" />
+                <NumericUpDown Grid.Column="1" Value="{Binding LimitInput}" Minimum="0" Increment="100"
+                               FormatString="N2" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                    <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Height="8"
+                                 IsVisible="{Binding HasLimit}"
+                                 Classes.near="{Binding IsNearLimit}" Classes.over="{Binding IsOverLimit}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Classes="label" Text="{Binding SpentText}" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="12"
+                                   Classes.near="{Binding IsNearLimit}" Classes.over="{Binding IsOverLimit}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+
+            <!-- Välj månad -->
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                <Button Content="‹" Command="{Binding PreviousMonthCommand}" Width="36"
+                        HorizontalContentAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding MonthLabel}" FontSize="18" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="{Binding Loc.T.ThisMonth}" Command="{Binding GoToCurrentMonthCommand}"
+                        IsVisible="{Binding !IsCurrentMonth}" />
+                <Button Grid.Column="3" Content="›" Command="{Binding NextMonthCommand}" Width="36"
+                        HorizontalContentAlignment="Center" />
+            </Grid>
+
+            <!-- Varningar när en gräns är överskriden -->
+            <Border IsVisible="{Binding HasWarnings}" CornerRadius="8" Padding="12" BorderThickness="1"
+                    Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}"
+                    BorderBrush="IndianRed">
+                <ItemsControl ItemsSource="{Binding Warnings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding StringFormat='⚠ {0}'}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Loc.T.MonthlyLimitHeader}" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="label" Text="{Binding Loc.T.BudgetHint}" TextWrapping="Wrap" FontSize="12" />
+                    <Grid ColumnDefinitions="120,170,*" ColumnSpacing="12" Margin="0,8,0,0">
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding LimitLabel}" FontSize="12" />
+                    </Grid>
+                    <ContentControl Content="{Binding Total}" ContentTemplate="{StaticResource BudgetRow}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Loc.T.CategoryLimitsHeader}" FontWeight="SemiBold" FontSize="16" />
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource BudgetRow}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="{Binding Loc.T.SaveBudget}" Command="{Binding SaveBudgetCommand}" Classes="accent" />
+                <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Classes.over="{Binding IsStatusError}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

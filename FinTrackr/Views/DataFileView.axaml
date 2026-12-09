@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FinTrackr.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="600"
+             x:Class="FinTrackr.Views.DataFileView"
+             x:DataType="vm:DataFileViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        </Style>
+        <Style Selector="Border.status">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="SeaGreen" />
+            <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.status.error">
+            <Setter Property="BorderBrush" Value="IndianRed" />
+            <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+
+            <!-- Resultatet av senaste export/import: grönt om det gick bra, rött vid fel -->
+            <Border Classes="status" Classes.error="{Binding IsError}"
+                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc.T.ExportHeader}" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="label" Text="{Binding Loc.T.ExportHint}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Content="{Binding Loc.T.ExportJson}" Command="{Binding ExportJsonCommand}" />
+                        <Button Content="{Binding Loc.T.ExportCsv}" Command="{Binding ExportCsvCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc.T.ImportHeader}" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="label" Text="{Binding Loc.T.ImportHint}" TextWrapping="Wrap" />
+                    <Button Content="{Binding Loc.T.ImportButton}" Command="{Binding ImportCommand}"
+                            Classes="accent" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc.T.CsvFormatHeader}" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="label" Text="{Binding Loc.T.CsvFormatHint}" TextWrapping="Wrap" />
+                    <TextBlock FontFamily="monospace" FontSize="12" TextWrapping="Wrap"
+                               Text="Date,Type,Description,Category,Amount&#10;2026-12-01,expense,ICA,Food,642.50&#10;2026-12-25,income,Lön,Salary,25000" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

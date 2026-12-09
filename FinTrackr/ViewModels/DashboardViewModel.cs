@@ -27,6 +27,11 @@ public partial class DashboardViewModel : ViewModelBase
     public string AccountId => _account.Id;
     public string AccountName => _account.Name;
 
+    // ---------- Flikarna för budget och fil (egna ViewModels) ----------
+
+    public BudgetViewModel Budget { get; }
+    public DataFileViewModel Files { get; }
+
     // ---------- Summering (räknas om efter varje ändring) ----------
 
     public decimal Balance => _account.Balance;
@@ -103,6 +108,9 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] public partial Category Category { get; set; } = Category.Other;
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
 
+    /// <summary>Visas när en ny utgift gör att en budgetgräns överskrids.</summary>
+    [ObservableProperty] public partial string? BudgetWarning { get; set; }
+
     // Används bara av förhandsvisningen i Rider (Design.DataContext).
     public DashboardViewModel() : this(CreateDesignAccount(), new AccountStorage(), () => { }, () => { }) { }
 
@@ -112,6 +120,11 @@ public partial class DashboardViewModel : ViewModelBase
         _storage = storage;
         _onLogout = onLogout;
         _onOpenSettings = onOpenSettings;
+
+        Budget = new BudgetViewModel(account, storage);
+        // Efter en import ska listan, summorna och budgeten räknas om.
+        Files = new DataFileViewModel(account, storage, Refresh);
+
         ApplyFilter();
     }
 
@@ -162,6 +175,9 @@ public partial class DashboardViewModel : ViewModelBase
         Amount = null;
         ErrorMessage = null;
         Refresh();
+
+        // Varna direkt om utgiften gör att en budgetgräns överskrids.
+        BudgetWarning = Budget.GetWarningFor(transaction);
     }
 
     [RelayCommand]
@@ -186,13 +202,19 @@ public partial class DashboardViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void Logout() => _onLogout();
+    private void Logout()
+    {
+        Budget.Detach();
+        _onLogout();
+    }
 
     [RelayCommand]
     private void OpenSettings()
     {
         // Ett gammalt felmeddelande skulle annars stå kvar på fel språk.
         ErrorMessage = null;
+        BudgetWarning = null;
+        Files.ClearStatus();
         _onOpenSettings();
     }
 
@@ -222,6 +244,7 @@ public partial class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(ExpenseSlices));
         OnPropertyChanged(nameof(HasIncome));
         OnPropertyChanged(nameof(HasExpenses));
+        Budget.Recalculate();
     }
 
     private void ApplyFilter()
