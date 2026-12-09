@@ -21,7 +21,7 @@
                         VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding Category, Converter={StaticResource LocalizedEnum}}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" Text="{Binding Amount, StringFormat='{}{0:N2} kr'}"
+                <TextBlock Grid.Column="2" Text="{Binding Amount, Converter={StaticResource Money}}"
                            VerticalAlignment="Center" />
                 <TextBlock Grid.Column="3" Text="{Binding Percent, StringFormat='{}{0:N0} %'}"
                            VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.7" />
@@ -73,19 +73,19 @@
                 <StackPanel>
                     <TextBlock Classes="label" Text="{Binding Loc.T.Balance}" />
                     <TextBlock Classes="big" Classes.negative="{Binding IsBalanceNegative}"
-                               Text="{Binding Balance, StringFormat='{}{0:N2} kr'}" />
+                               Text="{Binding Balance, Converter={StaticResource Money}}" />
                 </StackPanel>
             </Border>
             <Border Grid.Column="1" Classes="card">
                 <StackPanel>
                     <TextBlock Classes="label" Text="{Binding Loc.T.IncomePlural}" />
-                    <TextBlock Classes="big positive" Text="{Binding TotalIncome, StringFormat='{}{0:N2} kr'}" />
+                    <TextBlock Classes="big positive" Text="{Binding TotalIncome, Converter={StaticResource Money}}" />
                 </StackPanel>
             </Border>
             <Border Grid.Column="2" Classes="card">
                 <StackPanel>
                     <TextBlock Classes="label" Text="{Binding Loc.T.ExpensePlural}" />
-                    <TextBlock Classes="big negative" Text="{Binding TotalExpenses, StringFormat='{}{0:N2} kr'}" />
+                    <TextBlock Classes="big negative" Text="{Binding TotalExpenses, Converter={StaticResource Money}}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -107,7 +107,7 @@
                     <TextBlock Classes="label" Text="{Binding Loc.T.Description}" />
                     <TextBox Text="{Binding Description}" PlaceholderText="{Binding Loc.T.DescriptionPlaceholder}" />
 
-                    <TextBlock Classes="label" Text="{Binding Loc.T.Amount}" />
+                    <TextBlock Classes="label" Text="{Binding AmountLabel}" />
                     <NumericUpDown Value="{Binding Amount}" Minimum="0" Increment="100"
                                    FormatString="N2" />
 
@@ -173,7 +173,7 @@
                                         </StackPanel>
                                         <TextBlock Grid.Column="2" Classes="positive" FontWeight="SemiBold"
                                                    VerticalAlignment="Center"
-                                                   Text="{Binding SignedAmount, StringFormat='{}+{0:N2} kr'}" />
+                                                   Text="{Binding SignedAmount, Converter={StaticResource Money}, ConverterParameter=+}" />
                                         <Button Grid.Column="3"
                                                 Content="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Loc.T.Delete}"
                                                 Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DeleteTransactionCommand}"
@@ -191,7 +191,7 @@
                                         </StackPanel>
                                         <TextBlock Grid.Column="2" Classes="negative" FontWeight="SemiBold"
                                                    VerticalAlignment="Center"
-                                                   Text="{Binding SignedAmount, StringFormat='{}{0:N2} kr'}" />
+                                                   Text="{Binding SignedAmount, Converter={StaticResource Money}}" />
                                         <Button Grid.Column="3"
                                                 Content="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Loc.T.Delete}"
                                                 Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DeleteTransactionCommand}"

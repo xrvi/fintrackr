@@ -1,3 +1,5 @@
+using System.IO;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FinTrackr.Models;
 using FinTrackr.Services;
@@ -23,12 +25,40 @@ public partial class MainWindowViewModel : ViewModelBase
         _storage = storage;
         _settingsStorage = settingsStorage;
 
-        // Läs in sparat språk och tema innan första sidan visas.
+        // Läs in sparat språk, tema och valuta innan första sidan visas.
         _settings = settingsStorage.Load();
         Loc.SetLanguage(_settings.Language);
         ThemeService.Apply(_settings.Theme);
+        CurrencyService.Instance.SetCurrency(_settings.Currency);
+        CurrencyService.Instance.SetRates(_settings.ExchangeRates); // senast sparade kurser
 
         CurrentPage = CreateLauncher();
+
+        // Hämta dagens kurser i bakgrunden så att appen inte behöver vänta på nätet.
+        _ = UpdateExchangeRatesAsync();
+    }
+
+    /// <summary>
+    /// Försöker hämta aktuella växelkurser. Lyckas det sparas de, så att de finns kvar
+    /// om nätet saknas nästa gång. Misslyckas det används de kurser som redan finns.
+    /// </summary>
+    private async Task UpdateExchangeRatesAsync()
+    {
+        ExchangeRates? rates = await CurrencyService.Instance.FetchLatestRatesAsync();
+        if (rates is null)
+            return;
+
+        CurrencyService.Instance.SetRates(rates);
+        _settings.ExchangeRates = rates;
+
+        try
+        {
+            _settingsStorage.Save(_settings);
+        }
+        catch (IOException)
+        {
+            // Kurserna används ändå nu, de sparas bara inte till nästa start.
+        }
     }
 
     private LauncherViewModel CreateLauncher() => new(_storage, ShowDashboard, OpenSettings);

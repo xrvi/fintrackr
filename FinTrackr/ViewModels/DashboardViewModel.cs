@@ -92,6 +92,9 @@ public partial class DashboardViewModel : ViewModelBase
 
     public IReadOnlyList<Category> Categories { get; } = Enum.GetValues<Category>();
 
+    /// <summary>Beloppet skrivs in i den valuta som är vald, t.ex. "Belopp ($)".</summary>
+    public string AmountLabel => Loc.T.AmountIn(CurrencyService.Instance.Symbol);
+
     [ObservableProperty] public partial bool IsIncome { get; set; }
     [ObservableProperty] public partial string Description { get; set; } = "";
     [ObservableProperty] public partial decimal? Amount { get; set; }
@@ -129,13 +132,22 @@ public partial class DashboardViewModel : ViewModelBase
             return;
         }
 
+        // Beloppet skrivs in i vald valuta men sparas alltid i SEK.
+        decimal amountInSek = CurrencyService.Instance.ToSek(Amount.Value);
+        if (amountInSek <= 0)
+        {
+            // T.ex. 0,001 $ blir 0 kr efter avrundning till hela ören.
+            ErrorMessage = Loc.T.AmountMustBePositive;
+            return;
+        }
+
         DateTime date = (Date ?? DateTime.Today).Date;
 
         // Här väljs vilken subklass som skapas. Resten av programmet behöver inte
         // veta skillnaden – det använder bara Transaction och SignedAmount.
         Transaction transaction = IsIncome
-            ? new Income(description, Amount.Value, date, Category)
-            : new Expense(description, Amount.Value, date, Category);
+            ? new Income(description, amountInSek, date, Category)
+            : new Expense(description, amountInSek, date, Category);
 
         _account.Transactions.Add(transaction);
 

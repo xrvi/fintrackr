@@ -9,6 +9,8 @@
     <Application.Resources>
         <!-- Visar enum-värden (kategori, filter) som text på valt språk. -->
         <loc:LocalizedEnumConverter x:Key="LocalizedEnum" />
+        <!-- Visar belopp (sparade i SEK) i den valda valutan. -->
+        <loc:MoneyConverter x:Key="Money" />
     </Application.Resources>
 
     <Application.DataTemplates>

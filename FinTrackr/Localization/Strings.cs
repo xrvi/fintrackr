@@ -1,3 +1,4 @@
+using System;
 using FinTrackr.Models;
 using FinTrackr.ViewModels;
 
@@ -42,7 +43,8 @@ public abstract class Strings
     public abstract string ExpenseSingular { get; }
     public abstract string Description { get; }
     public abstract string DescriptionPlaceholder { get; }
-    public abstract string Amount { get; }
+    /// <summary>Rubriken för beloppsfältet, t.ex. "Belopp (kr)" eller "Amount ($)".</summary>
+    public abstract string AmountIn(string currencySymbol);
     public abstract string Date { get; }
     public abstract string Category { get; }
     public abstract string Add { get; }
@@ -68,6 +70,10 @@ public abstract class Strings
     public abstract string ThemeSystem { get; }
     public abstract string ThemeLight { get; }
     public abstract string ThemeDark { get; }
+    public abstract string CurrencyHeader { get; }
+    public abstract string CurrencyHint { get; }
+    public abstract string RatesUpdated(DateTime updatedAt);
+    public abstract string RatesDefault { get; }
 
     // ---------- Namn på enum-värden ----------
     public abstract string CategoryName(Category category);
@@ -111,7 +117,7 @@ public class SwedishStrings : Strings
     public override string ExpenseSingular => "Utgift";
     public override string Description => "Beskrivning";
     public override string DescriptionPlaceholder => "t.ex. Hyra";
-    public override string Amount => "Belopp (kr)";
+    public override string AmountIn(string currencySymbol) => $"Belopp ({currencySymbol})";
     public override string Date => "Datum";
     public override string Category => "Kategori";
     public override string Add => "Lägg till";
@@ -136,6 +142,10 @@ public class SwedishStrings : Strings
     public override string ThemeSystem => "Systemets tema";
     public override string ThemeLight => "Ljust";
     public override string ThemeDark => "Mörkt";
+    public override string CurrencyHeader => "Valuta";
+    public override string CurrencyHint => "Beloppen sparas alltid i kronor och räknas om till vald valuta när de visas.";
+    public override string RatesUpdated(DateTime updatedAt) => $"Kurserna hämtades {updatedAt:yyyy-MM-dd HH:mm}.";
+    public override string RatesDefault => "Aktuella kurser har inte kunnat hämtas, så ungefärliga standardkurser används.";
 
     public override string CategoryName(Category category) => category switch
     {
@@ -181,7 +191,7 @@ public class EnglishStrings : Strings
     public override string ExpenseSingular => "Expense";
     public override string Description => "Description";
     public override string DescriptionPlaceholder => "e.g. Rent";
-    public override string Amount => "Amount (SEK)";
+    public override string AmountIn(string currencySymbol) => $"Amount ({currencySymbol})";
     public override string Date => "Date";
     public override string Category => "Category";
     public override string Add => "Add";
@@ -206,6 +216,10 @@ public class EnglishStrings : Strings
     public override string ThemeSystem => "System theme";
     public override string ThemeLight => "Light";
     public override string ThemeDark => "Dark";
+    public override string CurrencyHeader => "Currency";
+    public override string CurrencyHint => "Amounts are always saved in SEK and converted to the chosen currency when shown.";
+    public override string RatesUpdated(DateTime updatedAt) => $"Rates were fetched {updatedAt:yyyy-MM-dd HH:mm}.";
+    public override string RatesDefault => "Current rates could not be fetched, so approximate default rates are used.";
 
     public override string CategoryName(Category category) => category switch
     {
