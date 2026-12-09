@@ -1,0 +1,21 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FinTrackr.App"
+             xmlns:local="using:FinTrackr"
+             xmlns:loc="using:FinTrackr.Localization"
+             RequestedThemeVariant="Default">
+             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.Resources>
+        <!-- Visar enum-värden (kategori, filter) som text på valt språk. -->
+        <loc:LocalizedEnumConverter x:Key="LocalizedEnum" />
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+    </Application.Styles>
+</Application>

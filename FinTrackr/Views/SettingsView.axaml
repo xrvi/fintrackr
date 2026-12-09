@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FinTrackr.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+             x:Class="FinTrackr.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <Design.DataContext>
+        <vm:SettingsViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*" Margin="24" RowSpacing="24">
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <Button Content="{Binding Loc.T.Back}" Command="{Binding BackCommand}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Loc.T.Settings}"
+                       FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
+        </Grid>
+
+        <Border Grid.Row="1" Width="420" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Padding="20" CornerRadius="8" BorderThickness="1"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <StackPanel Spacing="12">
+
+                <!-- Språk -->
+                <TextBlock Text="{Binding Loc.T.LanguageHeader}" FontSize="16" FontWeight="SemiBold" />
+
+                <!-- Språknamnen skrivs alltid på sitt eget språk, så de översätts inte. -->
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <RadioButton GroupName="Language" Content="Svenska" IsChecked="{Binding IsSwedish}" />
+                    <RadioButton GroupName="Language" Content="English" IsChecked="{Binding IsEnglish}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding Loc.T.LanguageHint}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+
+                <!-- Tema -->
+                <TextBlock Text="{Binding Loc.T.ThemeHeader}" FontSize="16" FontWeight="SemiBold"
+                           Margin="0,12,0,0" />
+
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <RadioButton GroupName="Theme" Content="{Binding Loc.T.ThemeSystem}" IsChecked="{Binding IsThemeSystem}" />
+                    <RadioButton GroupName="Theme" Content="{Binding Loc.T.ThemeLight}"  IsChecked="{Binding IsThemeLight}" />
+                    <RadioButton GroupName="Theme" Content="{Binding Loc.T.ThemeDark}"   IsChecked="{Binding IsThemeDark}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,242 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FinTrackr.ViewModels"
+             xmlns:m="using:FinTrackr.Models"
+             xmlns:c="using:FinTrackr.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+             x:Class="FinTrackr.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <Design.DataContext>
+        <vm:DashboardViewModel />
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <!-- En rad i diagrammets förklaring: färgruta, kategori, belopp och andel. -->
+        <DataTemplate x:Key="LegendItem" x:DataType="vm:CategorySlice">
+            <Grid ColumnDefinitions="Auto,*,Auto,48" ColumnSpacing="8" Margin="0,2">
+                <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Brush}"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Category, Converter={StaticResource LocalizedEnum}}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding Amount, StringFormat='{}{0:N2} kr'}"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding Percent, StringFormat='{}{0:N0} %'}"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.7" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.positive">
+            <Setter Property="Foreground" Value="SeaGreen" />
+        </Style>
+        <Style Selector="TextBlock.negative">
+            <Setter Property="Foreground" Value="IndianRed" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="24" RowSpacing="16">
+        
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="{Binding AccountName}" FontSize="24" FontWeight="Bold" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="label" Text="{Binding Loc.T.AccountIdLabel}" />
+                    <TextBlock Classes="label" Text="{Binding AccountId}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Content="{Binding Loc.T.Settings}" Command="{Binding OpenSettingsCommand}" />
+                <Button Content="{Binding Loc.T.Logout}" Command="{Binding LogoutCommand}" />
+            </StackPanel>
+        </Grid>
+        
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="16">
+            <Border Grid.Column="0" Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Loc.T.Balance}" />
+                    <TextBlock Classes="big" Classes.negative="{Binding IsBalanceNegative}"
+                               Text="{Binding Balance, StringFormat='{}{0:N2} kr'}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Loc.T.IncomePlural}" />
+                    <TextBlock Classes="big positive" Text="{Binding TotalIncome, StringFormat='{}{0:N2} kr'}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Loc.T.ExpensePlural}" />
+                    <TextBlock Classes="big negative" Text="{Binding TotalExpenses, StringFormat='{}{0:N2} kr'}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="300,*" ColumnSpacing="16">
+
+            <!-- Formulär: ny transaktion -->
+            <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding Loc.T.NewTransaction}" FontWeight="SemiBold" FontSize="16" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <RadioButton GroupName="Type" Content="{Binding Loc.T.ExpenseSingular}"
+                                     IsChecked="{Binding !IsIncome, Mode=OneWay}" />
+                        <RadioButton GroupName="Type" Content="{Binding Loc.T.IncomeSingular}"
+                                     IsChecked="{Binding IsIncome}" />
+                    </StackPanel>
+
+                    <TextBlock Classes="label" Text="{Binding Loc.T.Description}" />
+                    <TextBox Text="{Binding Description}" PlaceholderText="{Binding Loc.T.DescriptionPlaceholder}" />
+
+                    <TextBlock Classes="label" Text="{Binding Loc.T.Amount}" />
+                    <NumericUpDown Value="{Binding Amount}" Minimum="0" Increment="100"
+                                   FormatString="N2" />
+
+                    <TextBlock Classes="label" Text="{Binding Loc.T.Date}" />
+                    <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" />
+
+                    <TextBlock Classes="label" Text="{Binding Loc.T.Category}" />
+                    <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:Category">
+                                <TextBlock Text="{Binding Converter={StaticResource LocalizedEnum}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Button Content="{Binding Loc.T.Add}" Command="{Binding AddTransactionCommand}"
+                            Classes="accent" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,6,0,0" />
+
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Högra delen: flikar för transaktionslistan och diagrammen -->
+            <TabControl Grid.Column="1" Padding="0,8,0,0">
+            <TabItem Header="{Binding Loc.T.TransactionsTab}">
+            <!-- Lista med filter -->
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <Grid ColumnDefinitions="160,*" ColumnSpacing="10">
+                    <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TransactionFilter">
+                                <TextBlock Text="{Binding Converter={StaticResource LocalizedEnum}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBox Grid.Column="1" Text="{Binding SearchText}"
+                             PlaceholderText="{Binding Loc.T.SearchPlaceholder}" />
+                </Grid>
+
+                <Border Grid.Row="1" Classes="card" Padding="4">
+                    <Panel>
+                        <TextBlock Text="{Binding Loc.T.NoTransactions}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"
+                                   IsVisible="{Binding !VisibleTransactions.Count}" />
+
+                        <ListBox ItemsSource="{Binding VisibleTransactions}" Background="Transparent">
+                            <!-- Polymorfism i vyn: Avalonia väljer mall efter objektets
+                                 faktiska typ (Income eller Expense). -->
+                            <ListBox.DataTemplates>
+                                <DataTemplate DataType="m:Income">
+                                    <Grid ColumnDefinitions="90,*,Auto,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding Date, StringFormat='{}{0:yyyy-MM-dd}'}"
+                                                   VerticalAlignment="Center" Opacity="0.7" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Category, Converter={StaticResource LocalizedEnum}}" FontSize="12" Opacity="0.7" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Classes="positive" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding SignedAmount, StringFormat='{}+{0:N2} kr'}" />
+                                        <Button Grid.Column="3"
+                                                Content="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Loc.T.Delete}"
+                                                Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DeleteTransactionCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+
+                                <DataTemplate DataType="m:Expense">
+                                    <Grid ColumnDefinitions="90,*,Auto,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding Date, StringFormat='{}{0:yyyy-MM-dd}'}"
+                                                   VerticalAlignment="Center" Opacity="0.7" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Category, Converter={StaticResource LocalizedEnum}}" FontSize="12" Opacity="0.7" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Classes="negative" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding SignedAmount, StringFormat='{}{0:N2} kr'}" />
+                                        <Button Grid.Column="3"
+                                                Content="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).Loc.T.Delete}"
+                                                Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).DeleteTransactionCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.DataTemplates>
+                        </ListBox>
+                    </Panel>
+                </Border>
+            </Grid>
+            </TabItem>
+
+            <!-- Cirkeldiagram: inkomster och utgifter per kategori -->
+            <TabItem Header="{Binding Loc.T.ChartsTab}">
+                <ScrollViewer>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="{Binding Loc.T.IncomeByCategory}" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="{Binding Loc.T.NoIncomeYet}" Opacity="0.6"
+                                           IsVisible="{Binding !HasIncome}" />
+                                <c:PieChart Slices="{Binding IncomeSlices}" Width="180" Height="180"
+                                            SeparatorBrush="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                                            IsVisible="{Binding HasIncome}" />
+                                <ItemsControl ItemsSource="{Binding IncomeSlices}"
+                                              ItemTemplate="{StaticResource LegendItem}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="{Binding Loc.T.ExpensesByCategory}" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="{Binding Loc.T.NoExpensesYet}" Opacity="0.6"
+                                           IsVisible="{Binding !HasExpenses}" />
+                                <c:PieChart Slices="{Binding ExpenseSlices}" Width="180" Height="180"
+                                            SeparatorBrush="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                                            IsVisible="{Binding HasExpenses}" />
+                                <ItemsControl ItemsSource="{Binding ExpenseSlices}"
+                                              ItemTemplate="{StaticResource LegendItem}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FinTrackr.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+             x:Class="FinTrackr.Views.LauncherView"
+             x:DataType="vm:LauncherViewModel">
+
+    <Design.DataContext>
+        <vm:LauncherViewModel />
+    </Design.DataContext>
+
+    <Panel>
+        <Button Content="{Binding Loc.T.Settings}" Command="{Binding OpenSettingsCommand}"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="24" />
+
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                Width="380" Padding="32" CornerRadius="12"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+            <StackPanel Spacing="16">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="FinTrackr" FontSize="28" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Loc.T.AppSubtitle}" Opacity="0.7" />
+                </StackPanel>
+
+                <!-- Logga in -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc.T.LoginHeader}" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding AccountId}" PlaceholderText="{Binding Loc.T.AccountIdPlaceholder}"
+                             MaxLength="6">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Content="{Binding Loc.T.LoginButton}" Command="{Binding LoginCommand}"
+                            Classes="accent" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- Skapa konto -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc.T.CreateAccountHeader}" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding NewAccountName}" PlaceholderText="{Binding Loc.T.NamePlaceholder}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding CreateAccountCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Content="{Binding Loc.T.CreateAccountButton}" Command="{Binding CreateAccountCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <TextBlock Text="{Binding Loc.T.CreateAccountHint}"
+                               TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>
