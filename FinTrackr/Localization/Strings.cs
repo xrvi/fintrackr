@@ -1,5 +1,6 @@
 using System;
 using FinTrackr.Models;
+using FinTrackr.Services.Files;
 using FinTrackr.ViewModels;
 
 namespace FinTrackr.Localization;
@@ -62,6 +63,62 @@ public abstract class Strings
     public abstract string EnterDescription { get; }
     public abstract string AmountMustBePositive { get; }
     public abstract string CouldNotSave(string reason);
+
+    // ---------- Budget ----------
+    public abstract string BudgetTab { get; }
+    public abstract string BudgetHint { get; }
+    public abstract string MonthlyLimitHeader { get; }
+    public abstract string CategoryLimitsHeader { get; }
+    public abstract string AllExpenses { get; }
+    /// <summary>Rubriken för gränsfälten, t.ex. "Gräns (kr)".</summary>
+    public abstract string LimitIn(string currencySymbol);
+    public abstract string SaveBudget { get; }
+    public abstract string BudgetSaved { get; }
+    public abstract string NoLimit { get; }
+    public abstract string SpentOf(string spent, string limit);
+    public abstract string SpentNoLimit(string spent);
+    public abstract string Remaining(string amount);
+    public abstract string ExceededBy(string amount);
+    public abstract string TotalBudgetExceeded(string amount);
+    public abstract string CategoryBudgetExceeded(string category, string amount);
+    public abstract string ThisMonth { get; }
+
+    // ---------- Spara och läsa fil ----------
+    public abstract string FilesTab { get; }
+    public abstract string ExportHeader { get; }
+    public abstract string ExportHint { get; }
+    public abstract string ExportJson { get; }
+    public abstract string ExportCsv { get; }
+    public abstract string ImportHeader { get; }
+    public abstract string ImportHint { get; }
+    public abstract string ImportButton { get; }
+    public abstract string CsvFormatHeader { get; }
+    public abstract string CsvFormatHint { get; }
+    public abstract string NothingToExport { get; }
+    public abstract string Exported(int count, string fileName);
+    public abstract string Imported(int added, int skipped);
+    public abstract string CouldNotWriteFile(string reason);
+    public abstract string CouldNotReadFile(string reason);
+    public abstract string FileDialogUnavailable { get; }
+
+    /// <summary>Vad som är fel i en importerad fil, t.ex. "Beloppet \"abc\" är inte ett tal större än 0".</summary>
+    public abstract string FileErrorText(DataFileError error, string? value);
+    public abstract string OnLine(int line);
+    public abstract string InTransaction(int number);
+    public abstract string ImportFailed(string details);
+
+    /// <summary>Hela felmeddelandet för en trasig fil, med radnummer om det finns.</summary>
+    public string ImportError(DataFileException ex)
+    {
+        string text = FileErrorText(ex.Error, ex.Value);
+
+        if (ex.LineNumber is { } line)
+            text += " " + OnLine(line);
+        else if (ex.ItemNumber is { } item)
+            text += " " + InTransaction(item);
+
+        return ImportFailed(text);
+    }
 
     // ---------- Inställningar ----------
     public abstract string LanguageHeader { get; }
@@ -136,6 +193,61 @@ public class SwedishStrings : Strings
     public override string AmountMustBePositive => "Beloppet måste vara större än 0.";
     public override string CouldNotSave(string reason) => $"Kunde inte spara: {reason}";
 
+    public override string BudgetTab => "Budget";
+    public override string BudgetHint => "Sätt hur mycket du vill spendera per månad. Lämna ett fält tomt eller 0 för att inte ha någon gräns.";
+    public override string MonthlyLimitHeader => "Totalt per månad";
+    public override string CategoryLimitsHeader => "Gränser per kategori";
+    public override string AllExpenses => "Alla utgifter";
+    public override string LimitIn(string currencySymbol) => $"Gräns ({currencySymbol})";
+    public override string SaveBudget => "Spara budget";
+    public override string BudgetSaved => "Budgeten är sparad.";
+    public override string NoLimit => "Ingen gräns";
+    public override string SpentOf(string spent, string limit) => $"{spent} av {limit}";
+    public override string SpentNoLimit(string spent) => $"{spent} spenderat";
+    public override string Remaining(string amount) => $"{amount} kvar";
+    public override string ExceededBy(string amount) => $"Överskriden med {amount}";
+    public override string TotalBudgetExceeded(string amount) => $"Du har spenderat {amount} mer än din totala budget den här månaden.";
+    public override string CategoryBudgetExceeded(string category, string amount) => $"Budgeten för {category} är överskriden med {amount}.";
+    public override string ThisMonth => "Denna månad";
+
+    public override string FilesTab => "Spara/läs fil";
+    public override string ExportHeader => "Exportera till fil";
+    public override string ExportHint => "Sparar alla transaktioner i kontot till en fil. Beloppen sparas alltid i kronor. JSON passar som säkerhetskopia, CSV kan öppnas i Excel.";
+    public override string ExportJson => "Exportera som JSON";
+    public override string ExportCsv => "Exportera som CSV";
+    public override string ImportHeader => "Importera från fil";
+    public override string ImportHint => "Läser transaktioner från en JSON- eller CSV-fil och lägger till dem i kontot. Transaktioner som redan finns hoppas över. Är något i filen fel importeras ingenting.";
+    public override string ImportButton => "Välj fil att importera...";
+    public override string CsvFormatHeader => "Format för CSV";
+    public override string CsvFormatHint => "Första raden är rubriker: Date, Type, Description, Category, Amount (Id är frivillig). Datum skrivs 2026-12-31, typ är income eller expense och beloppet i kronor, t.ex. 642.50. Svenska rubriker och semikolon fungerar också.";
+    public override string NothingToExport => "Det finns inga transaktioner att exportera.";
+    public override string Exported(int count, string fileName) => $"{Count(count)} sparades i {fileName}.";
+    public override string Imported(int added, int skipped) =>
+        skipped == 0 ? $"{Count(added)} importerades." : $"{Count(added)} importerades. {skipped} fanns redan och hoppades över.";
+    private static string Count(int n) => n == 1 ? "1 transaktion" : $"{n} transaktioner";
+    public override string CouldNotWriteFile(string reason) => $"Kunde inte spara filen: {reason}";
+    public override string CouldNotReadFile(string reason) => $"Kunde inte läsa filen: {reason}";
+    public override string FileDialogUnavailable => "Det går inte att välja filer just nu.";
+
+    public override string FileErrorText(DataFileError error, string? value) => error switch
+    {
+        DataFileError.EmptyFile => "Filen är tom.",
+        DataFileError.UnknownFileType => $"Filtypen känns inte igen ({value}). Välj en .json- eller .csv-fil.",
+        DataFileError.FileTooLarge => "Filen är för stor.",
+        DataFileError.InvalidJson => "Filen är inte giltig JSON.",
+        DataFileError.WrongFormat => "Filen är inte en transaktionsfil från FinTrackr.",
+        DataFileError.WrongColumnCount => "Raden har fel antal kolumner.",
+        DataFileError.InvalidAmount => $"Beloppet \"{value}\" är inte ett tal större än 0.",
+        DataFileError.InvalidDate => $"Datumet \"{value}\" ska skrivas som ÅÅÅÅ-MM-DD.",
+        DataFileError.InvalidType => $"Typen \"{value}\" ska vara income eller expense.",
+        DataFileError.UnknownCategory => $"Kategorin \"{value}\" finns inte.",
+        DataFileError.InvalidId => $"Id:t \"{value}\" är inte giltigt.",
+        _ => "Okänt fel.",
+    };
+    public override string OnLine(int line) => $"(rad {line})";
+    public override string InTransaction(int number) => $"(transaktion nr {number})";
+    public override string ImportFailed(string details) => $"Inget importerades. {details}";
+
     public override string LanguageHeader => "Språk";
     public override string LanguageHint => "Valet sparas och används nästa gång du startar appen.";
     public override string ThemeHeader => "Tema";
@@ -209,6 +321,61 @@ public class EnglishStrings : Strings
     public override string EnterDescription => "Enter a description.";
     public override string AmountMustBePositive => "The amount must be greater than 0.";
     public override string CouldNotSave(string reason) => $"Could not save: {reason}";
+
+    public override string BudgetTab => "Budget";
+    public override string BudgetHint => "Set how much you want to spend each month. Leave a field empty or 0 for no limit.";
+    public override string MonthlyLimitHeader => "Total per month";
+    public override string CategoryLimitsHeader => "Limits per category";
+    public override string AllExpenses => "All expenses";
+    public override string LimitIn(string currencySymbol) => $"Limit ({currencySymbol})";
+    public override string SaveBudget => "Save budget";
+    public override string BudgetSaved => "The budget has been saved.";
+    public override string NoLimit => "No limit";
+    public override string SpentOf(string spent, string limit) => $"{spent} of {limit}";
+    public override string SpentNoLimit(string spent) => $"{spent} spent";
+    public override string Remaining(string amount) => $"{amount} left";
+    public override string ExceededBy(string amount) => $"Over by {amount}";
+    public override string TotalBudgetExceeded(string amount) => $"You have spent {amount} more than your total budget this month.";
+    public override string CategoryBudgetExceeded(string category, string amount) => $"The budget for {category} is exceeded by {amount}.";
+    public override string ThisMonth => "This month";
+
+    public override string FilesTab => "Save/load file";
+    public override string ExportHeader => "Export to file";
+    public override string ExportHint => "Saves all transactions in the account to a file. Amounts are always saved in SEK. JSON works as a backup, CSV can be opened in Excel.";
+    public override string ExportJson => "Export as JSON";
+    public override string ExportCsv => "Export as CSV";
+    public override string ImportHeader => "Import from file";
+    public override string ImportHint => "Reads transactions from a JSON or CSV file and adds them to the account. Transactions that already exist are skipped. If anything in the file is wrong, nothing is imported.";
+    public override string ImportButton => "Choose file to import...";
+    public override string CsvFormatHeader => "CSV format";
+    public override string CsvFormatHint => "The first row is headers: Date, Type, Description, Category, Amount (Id is optional). Dates are written 2026-12-31, type is income or expense and the amount is in SEK, e.g. 642.50. Swedish headers and semicolons also work.";
+    public override string NothingToExport => "There are no transactions to export.";
+    public override string Exported(int count, string fileName) => $"{Count(count)} saved to {fileName}.";
+    public override string Imported(int added, int skipped) =>
+        skipped == 0 ? $"{Count(added)} imported." : $"{Count(added)} imported. {skipped} already existed and were skipped.";
+    private static string Count(int n) => n == 1 ? "1 transaction was" : $"{n} transactions were";
+    public override string CouldNotWriteFile(string reason) => $"Could not save the file: {reason}";
+    public override string CouldNotReadFile(string reason) => $"Could not read the file: {reason}";
+    public override string FileDialogUnavailable => "Files cannot be chosen right now.";
+
+    public override string FileErrorText(DataFileError error, string? value) => error switch
+    {
+        DataFileError.EmptyFile => "The file is empty.",
+        DataFileError.UnknownFileType => $"Unknown file type ({value}). Choose a .json or .csv file.",
+        DataFileError.FileTooLarge => "The file is too large.",
+        DataFileError.InvalidJson => "The file is not valid JSON.",
+        DataFileError.WrongFormat => "The file is not a FinTrackr transaction file.",
+        DataFileError.WrongColumnCount => "The row has the wrong number of columns.",
+        DataFileError.InvalidAmount => $"The amount \"{value}\" is not a number greater than 0.",
+        DataFileError.InvalidDate => $"The date \"{value}\" must be written as YYYY-MM-DD.",
+        DataFileError.InvalidType => $"The type \"{value}\" must be income or expense.",
+        DataFileError.UnknownCategory => $"The category \"{value}\" does not exist.",
+        DataFileError.InvalidId => $"The id \"{value}\" is not valid.",
+        _ => "Unknown error.",
+    };
+    public override string OnLine(int line) => $"(line {line})";
+    public override string InTransaction(int number) => $"(transaction no. {number})";
+    public override string ImportFailed(string details) => $"Nothing was imported. {details}";
 
     public override string LanguageHeader => "Language";
     public override string LanguageHint => "Your choice is saved and used the next time you start the app.";

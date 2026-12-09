@@ -132,10 +132,16 @@
                                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                                TextWrapping="Wrap" />
+
+                    <!-- Varning när en ny utgift gör att budgeten överskrids -->
+                    <TextBlock Text="{Binding BudgetWarning}"
+                               IsVisible="{Binding BudgetWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Foreground="DarkOrange" FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <!-- Högra delen: flikar för transaktionslistan och diagrammen -->
+            <!-- Högra delen: flikar för transaktionslistan, diagrammen, budgeten och filer -->
             <TabControl Grid.Column="1" Padding="0,8,0,0">
             <TabItem Header="{Binding Loc.T.TransactionsTab}">
             <!-- Lista med filter -->
@@ -235,6 +241,16 @@
                         </Border>
                     </Grid>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- Budget: gränser per kategori och månad. Vyn (BudgetView) hittas av ViewLocator. -->
+            <TabItem Header="{Binding Budget.TabHeader}">
+                <ContentControl Content="{Binding Budget}" />
+            </TabItem>
+
+            <!-- Spara och läsa transaktioner som JSON eller CSV (DataFileView) -->
+            <TabItem Header="{Binding Loc.T.FilesTab}">
+                <ContentControl Content="{Binding Files}" />
             </TabItem>
             </TabControl>
         </Grid>
